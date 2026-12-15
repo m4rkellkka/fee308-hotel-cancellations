@@ -17,6 +17,8 @@ TARGET = "is_canceled"
 RANDOM_STATE = 42
 TEST_SIZE = 0.2
 N_FOLDS = 5
+# heavy searches use at most 4 of the laptop's cores (cooler, results are the same)
+N_JOBS = 4
 
 # recorded after the outcome is known
 LEAKAGE_COLS = ["reservation_status", "reservation_status_date", "assigned_room_type"]
