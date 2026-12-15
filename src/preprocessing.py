@@ -6,7 +6,7 @@ import numpy as np
 import pandas as pd
 from sklearn.compose import ColumnTransformer
 from sklearn.impute import SimpleImputer
-from sklearn.model_selection import train_test_split
+from sklearn.model_selection import StratifiedKFold, train_test_split
 from sklearn.pipeline import Pipeline
 from sklearn.preprocessing import OneHotEncoder, StandardScaler
 
@@ -15,6 +15,7 @@ DATA_PATH = Path(__file__).resolve().parent.parent / "data" / "hotels.csv"
 TARGET = "is_canceled"
 RANDOM_STATE = 42
 TEST_SIZE = 0.2
+N_FOLDS = 5
 
 # recorded after the outcome is known
 LEAKAGE_COLS = ["reservation_status", "reservation_status_date", "assigned_room_type"]
@@ -65,6 +66,11 @@ def split_train_test(df: pd.DataFrame) -> tuple[pd.DataFrame, pd.DataFrame]:
 
 def load_train_test() -> tuple[pd.DataFrame, pd.DataFrame]:
     return split_train_test(clean(load_raw()))
+
+
+def get_cv() -> StratifiedKFold:
+    # same folds in every notebook, so CV scores of both paths are comparable
+    return StratifiedKFold(n_splits=N_FOLDS, shuffle=True, random_state=RANDOM_STATE)
 
 
 def get_X_y(df: pd.DataFrame, drop_suspicious: bool = False) -> tuple[pd.DataFrame, pd.Series]:
