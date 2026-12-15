@@ -11,15 +11,19 @@ and which guests to contact before arrival.
 | **Route** | Classification (binary) |
 | **Target** | `is_canceled`: 1 = cancelled or no-show (37.0%), 0 = stayed (63.0%) |
 | **Dataset** | Hotel Booking Demand [1]: 119,390 bookings × 32 columns, two hotels in Portugal, 2015–2017 |
-| **Models** | Majority-class baseline, logistic regression, decision tree, k-NN |
-| **Main metrics** | PR-AUC and F1 for the cancelled class (mean ± std over 5 CV folds, then one held-out test run) |
+| **Models** | Majority-class baseline; logistic regression, k-NN, decision tree; random forest, histogram gradient boosting |
+| **Feature selection** | Filter (mutual information) and embedded (L1 logistic regression), each compared with the full feature set |
+| **Metrics** | PR-AUC (primary), F1 and recall for the cancelled class, ROC-AUC (mean ± sd over 5 CV folds, then one held-out test run) |
 
 ## Team
 
 | Name | Student number | Responsibility |
 |---|---|---|
-| Mikhail Savushkin | 23040102083 | EDA, preprocessing pipeline, logistic regression, k-NN |
-| Ahmet Sait Almış | 23040102057 | Baseline, decision tree, threshold choice and test evaluation, subgroup and leakage checks |
+| Mikhail Savushkin | 23040102083 | EDA, shared preprocessing, modelling path 1 (filter selection) |
+| Ahmet Sait Almış | 23040102057 | Modelling path 2 (embedded selection), threshold choice and test evaluation, subgroup and leakage checks |
+
+Both members use the same cleaned data, train/test split, CV folds and metrics (`src/preprocessing.py`),
+so the two paths can be compared fairly.
 
 Group name: **NonRefundable**
 
@@ -29,7 +33,8 @@ Group name: **NonRefundable**
 ├── data/                 # raw CSV goes here (not committed, see "Getting the data")
 ├── notebooks/            # one notebook per member, numbered (see naming below)
 ├── src/
-│   └── download_data.py  # downloads and checks the dataset
+│   ├── download_data.py  # downloads and checks the dataset
+│   └── preprocessing.py  # shared cleaning, split, CV folds and preprocessing pipeline
 ├── report/               # proposal and final report (PDF)
 ├── presentation/         # presentation video (.mp4, under 100 MB)
 ├── requirements.txt
@@ -41,6 +46,7 @@ Group name: **NonRefundable**
 The dataset is not stored in this repository. Download it with:
 
 ```bash
+# Python 3.12
 python -m venv .venv && source .venv/bin/activate
 pip install -r requirements.txt
 python src/download_data.py
@@ -55,16 +61,17 @@ identifiers were removed by the original authors.
 ## Reproducing the results
 
 1. Get the data (above).
-2. Run the notebooks in `notebooks/` in numeric order.
-3. Every notebook uses the same split: stratified 80/20 with `random_state=42`. The test set is
-   used only once, in the final evaluation.
+2. Run the notebooks in `notebooks/` in this order:
+   Mikhail's notebooks `_1`, `_2`, …, then Ahmet's.
+3. Every notebook uses the same split (stratified 80/20) and the same stratified 5-fold CV, both with
+   `random_state=42`. The test set is used only once, in the final evaluation.
 
 ## Leak-free rules we follow
 
 - Columns known only after the outcome are dropped: `reservation_status`,
   `reservation_status_date` and `assigned_room_type`.
-- Imputation, encoding and scaling live inside a scikit-learn `Pipeline`, fitted on training
-  folds only.
+- Imputation, encoding, scaling and feature selection live inside a scikit-learn `Pipeline`,
+  fitted on training folds only.
 - Hyperparameters and the decision threshold are chosen with cross-validation on the training
   set, never on the test set.
 
