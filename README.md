@@ -69,7 +69,7 @@ identifiers were removed by the original authors.
    | `MikhailSavushkin_…_1.ipynb` | data, data dictionary, split and folds, leakage, EDA | about 1 min |
    | `MikhailSavushkin_…_2.ipynb` | path 1: filter selection (mutual information), six models | about 45 min (4 cores) |
    | `AhmetSaitAlmis_…_1.ipynb` | path 2: embedded selection (L1 logistic regression), six models; needs `results/` from notebook `_2` | about 20 min (4 cores) |
-   | `AhmetSaitAlmis_…_2.ipynb` | final comparison of both paths and extra checks | to be added |
+   | `AhmetSaitAlmis_…_2.ipynb` | final comparison, threshold, test set, leakage / subgroup / duplicate checks | about 20 min (4 cores) |
 
 3. Every notebook uses the same split (stratified 80/20) and the same stratified 5-fold CV, both with
    `random_state=42`. The test set is used only once, in the final evaluation.

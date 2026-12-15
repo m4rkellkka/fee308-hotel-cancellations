@@ -1,0 +1,4 @@
+member,selection path,final model,CV PR-AUC (5-fold),test PR-AUC,test F1,test recall,test ROC-AUC,CV PR-AUC (3 x 5-fold)
+Mikhail Savushkin,filter (mutual information),"random forest, filter (k=60)",0.932 ± 0.002,0.9355833192929776,0.8415343323641243,0.8512443438914027,0.9554635098427299,0.932 ± 0.002
+Ahmet Sait Almış,embedded (L1 logistic regression),"random forest, L1 (C=0.1)",0.935 ± 0.002,0.9382673102305275,0.8470942890638085,0.8582579185520361,0.957328031224796,0.935 ± 0.002
+shared reference,none,"random forest, all features",0.936 ± 0.001,0.9384584752648825,0.8484577058724738,0.8572398190045248,0.9576614407671737,-
