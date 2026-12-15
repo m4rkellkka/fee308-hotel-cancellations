@@ -4,11 +4,12 @@ from pathlib import Path
 
 import numpy as np
 import pandas as pd
+from sklearn.base import BaseEstimator, OneToOneFeatureMixin, TransformerMixin
 from sklearn.compose import ColumnTransformer
 from sklearn.impute import SimpleImputer
 from sklearn.model_selection import StratifiedKFold, train_test_split
 from sklearn.pipeline import Pipeline
-from sklearn.preprocessing import OneHotEncoder, StandardScaler
+from sklearn.preprocessing import FunctionTransformer, OneHotEncoder, StandardScaler
 
 DATA_PATH = Path(__file__).resolve().parent.parent / "data" / "hotels.csv"
 
@@ -47,6 +48,15 @@ CATEGORICAL_COLS = [
 # values with less than 1% of the training rows go into one "infrequent" column
 RARE_MIN_FREQ = 0.01
 
+# same metrics for every model and both selection paths; PR-AUC is the primary one
+SCORING = {
+    "pr_auc": "average_precision",
+    "f1": "f1",
+    "recall": "recall",
+    "roc_auc": "roc_auc",
+}
+PRIMARY_METRIC = "pr_auc"
+
 
 def load_raw(path: Path = DATA_PATH) -> pd.DataFrame:
     return pd.read_csv(path, na_values=["NULL"])
@@ -82,7 +92,28 @@ def get_X_y(df: pd.DataFrame, drop_suspicious: bool = False) -> tuple[pd.DataFra
     X["agent"] = df["agent"].map(lambda a: np.nan if pd.isna(a) else str(int(a))).astype(object)
     if "country" in X:
         X["country"] = X["country"].astype(object)
+    # derived features, row by row, so they learn nothing from the data (EDA section 6.6)
+    X["total_nights"] = df["stays_in_weekend_nights"] + df["stays_in_week_nights"]
+    X["total_guests"] = df["adults"] + df["children"].fillna(0) + df["babies"]
     return X, df[TARGET]
+
+
+class Winsorizer(OneToOneFeatureMixin, TransformerMixin, BaseEstimator):
+    """Caps each column at percentiles learned in fit, so the caps come from the training fold only."""
+
+    def __init__(self, lower=0.01, upper=0.99):
+        self.lower = lower
+        self.upper = upper
+
+    def fit(self, X, y=None):
+        X = np.asarray(X, dtype=float)
+        self.n_features_in_ = X.shape[1]
+        self.low_ = np.nanquantile(X, self.lower, axis=0)
+        self.high_ = np.nanquantile(X, self.upper, axis=0)
+        return self
+
+    def transform(self, X):
+        return np.clip(np.asarray(X, dtype=float), self.low_, self.high_)
 
 
 def _rare_onehot(fill_value: str) -> Pipeline:
@@ -99,11 +130,22 @@ def _rare_onehot(fill_value: str) -> Pipeline:
 def build_preprocessor(X: pd.DataFrame) -> ColumnTransformer:
     """Column lists are taken from X, so the same code works with and without SUSPICIOUS_COLS."""
     cat_cols = [c for c in CATEGORICAL_COLS if c in X]
-    num_cols = [c for c in X.columns if c not in cat_cols + ["country", "agent"]]
+    num_cols = [c for c in X.columns if c not in cat_cols + ["country", "agent", "lead_time", "adr"]]
 
     transformers = [
         ("agent", _rare_onehot("none"), ["agent"]),
         ("cat", OneHotEncoder(handle_unknown="ignore", sparse_output=False), cat_cols),
+        # right-skewed, log1p over-corrects, square root brings skew to about 0.3 (EDA 6.1)
+        ("lead", Pipeline([
+            ("sqrt", FunctionTransformer(np.sqrt, feature_names_out="one-to-one")),
+            ("scale", StandardScaler()),
+        ]), ["lead_time"]),
+        # 1,438 zero prices rule out a log; capping removes single extreme values
+        ("adr", Pipeline([
+            ("cap", Winsorizer(0.01, 0.99)),
+            ("scale", StandardScaler()),
+        ]), ["adr"]),
+        # children has 4 missing values, so no missing indicator (it would be almost constant)
         ("num", Pipeline([
             ("impute", SimpleImputer(strategy="median")),
             ("scale", StandardScaler()),
@@ -114,5 +156,19 @@ def build_preprocessor(X: pd.DataFrame) -> ColumnTransformer:
     return ColumnTransformer(transformers)
 
 
-def make_pipeline(model, X: pd.DataFrame) -> Pipeline:
-    return Pipeline([("prep", build_preprocessor(X)), ("model", model)])
+def make_pipeline(model, X: pd.DataFrame, select=None) -> Pipeline:
+    """prep -> optional feature selection -> model, so selection is refitted inside every CV fold."""
+    steps = [("prep", build_preprocessor(X))]
+    if select is not None:
+        steps.append(("select", select))
+    steps.append(("model", model))
+    return Pipeline(steps)
+
+
+def summarize_cv(cv_results: dict) -> dict:
+    """mean ± sd over the folds for every metric in SCORING, from sklearn's cross_validate output."""
+    out = {}
+    for name in SCORING:
+        scores = cv_results[f"test_{name}"]
+        out[name] = f"{scores.mean():.3f} ± {scores.std():.3f}"
+    return out
