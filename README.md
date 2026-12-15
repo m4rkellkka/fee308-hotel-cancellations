@@ -3,8 +3,8 @@
 Final project for **FEE308 Data Mining** (İstanbul Topkapı University, Fall 2026–27).
 
 We predict, at the moment a booking is made, whether it will be cancelled. A hotel's revenue
-manager could use the predicted risk to decide where to overbook, when to ask for a deposit
-and which guests to contact before arrival.
+manager can use the predicted risk to decide where to overbook, when to ask for a deposit and
+which guests to contact before arrival.
 
 | | |
 |---|---|
@@ -15,77 +15,105 @@ and which guests to contact before arrival.
 | **Feature selection** | Filter (mutual information) and embedded (L1 logistic regression), each compared with the full feature set |
 | **Metrics** | PR-AUC (primary), F1 and recall for the cancelled class, ROC-AUC (mean ± sd over 5 CV folds, then one held-out test run) |
 
+## Main result
+
+The best model is a random forest with L1 feature selection (path 2). On the test set it reaches
+PR-AUC 0.938 and F1 0.848 (precision 0.834, recall 0.863, threshold 0.49). The majority-class
+baseline scores PR-AUC 0.371 and F1 0. Without the columns that may be filled in after the booking,
+and with a grouped split for duplicate bookings, about 0.90 PR-AUC is the honest estimate.
+The report explains all checks and limits.
+
 ## Team
+
+Group name: **NonRefundable**
 
 | Name | Student number | Responsibility |
 |---|---|---|
-| Mikhail Savushkin | 23040102083 | EDA, shared preprocessing, modelling path 1 (filter selection) |
-| Ahmet Sait Almış | 23040102057 | Modelling path 2 (embedded selection), threshold choice and test evaluation, subgroup and leakage checks |
+| Mikhail Savushkin | 23040102083 | EDA, shared preprocessing, modelling path 1 (filter selection), report |
+| Ahmet Sait Almış | 23040102057 | Modelling path 2 (embedded selection), final comparison, threshold and test evaluation, subgroup and leakage checks, video |
 
-Both members use the same cleaned data, train/test split, CV folds and metrics (`src/preprocessing.py`),
-so the two paths can be compared fairly.
-
-Group name: **NonRefundable**
+Both members use the same cleaned data, train/test split, CV folds and metrics
+(`src/preprocessing.py`), so the two paths can be compared fairly.
 
 ## Repository structure
 
 ```
-├── data/                 # raw CSV goes here (not committed, see "Getting the data")
-├── notebooks/            # one notebook per member, numbered (see naming below)
+├── data/                 # raw CSV goes here (not committed, see "Setup")
+├── notebooks/            # four notebooks, named after their authors
 ├── src/
 │   ├── download_data.py  # downloads and checks the dataset
 │   └── preprocessing.py  # shared cleaning, split, CV folds and preprocessing pipeline
 ├── results/              # CV and test result tables written by the notebooks (CSV)
-├── report/               # proposal, final report (PDF) and figures
+├── report/               # proposal, final report (PDF) and figures/
 ├── presentation/         # presentation video (.mp4, under 100 MB)
 ├── requirements.txt
 └── README.md
 ```
 
-## Getting the data
+## Setup
 
-The dataset is not stored in this repository. Download it with:
+You need Python 3.12. Run these commands from the repository folder:
 
 ```bash
-# Python 3.12
-python -m venv .venv && source .venv/bin/activate
+python3.12 -m venv .venv
+source .venv/bin/activate          # Windows: .venv\Scripts\activate
 pip install -r requirements.txt
 python src/download_data.py
 ```
 
-This saves `data/hotels.csv` and checks that it has 119,390 rows and 32 columns.
-
-Source: the combined CSV of both hotels from the TidyTuesday repository [2], originally
-published by Antonio, de Almeida and Nunes [1] under CC BY 4.0. Hotel and customer
-identifiers were removed by the original authors.
+The last command saves `data/hotels.csv` and checks that it has 119,390 rows and 32 columns.
+The data is not stored in this repository.
 
 ## Reproducing the results
 
-1. Get the data (above).
-2. Run the notebooks in `notebooks/` in this order:
+Run the four notebooks from top to bottom, in this order. Open them with `jupyter lab` (or
+`jupyter notebook`) from the repository folder, or run them all from the terminal:
 
-   | Notebook | Content | Run time |
-   |---|---|---|
-   | `MikhailSavushkin_…_1.ipynb` | data, data dictionary, split and folds, leakage, EDA | about 1 min |
-   | `MikhailSavushkin_…_2.ipynb` | path 1: filter selection (mutual information), six models | about 45 min (4 cores) |
-   | `AhmetSaitAlmis_…_1.ipynb` | path 2: embedded selection (L1 logistic regression), six models; needs `results/` from notebook `_2` | about 20 min (4 cores) |
-   | `AhmetSaitAlmis_…_2.ipynb` | final comparison, threshold, test set, leakage / subgroup / duplicate checks | about 20 min (4 cores) |
+```bash
+cd notebooks
+jupyter nbconvert --to notebook --execute --inplace --ExecutePreprocessor.timeout=-1 \
+    MikhailSavushkin_23040102083_NonRefundable_FEE308_1.ipynb \
+    MikhailSavushkin_23040102083_NonRefundable_FEE308_2.ipynb \
+    AhmetSaitAlmis_23040102057_NonRefundable_FEE308_1.ipynb \
+    AhmetSaitAlmis_23040102057_NonRefundable_FEE308_2.ipynb
+```
 
-3. Every notebook uses the same split (stratified 80/20) and the same stratified 5-fold CV, both with
-   `random_state=42`. The test set is used only once, in the final evaluation.
+| # | Notebook | Content | Run time |
+|---|---|---|---|
+| 1 | `MikhailSavushkin_23040102083_NonRefundable_FEE308_1.ipynb` | data, data dictionary, split and folds, leakage, EDA | under 1 min |
+| 2 | `MikhailSavushkin_23040102083_NonRefundable_FEE308_2.ipynb` | path 1: filter selection (mutual information), six models | about 45 min |
+| 3 | `AhmetSaitAlmis_23040102057_NonRefundable_FEE308_1.ipynb` | path 2: embedded selection (L1 logistic regression), six models | about 20 min |
+| 4 | `AhmetSaitAlmis_23040102057_NonRefundable_FEE308_2.ipynb` | final comparison, threshold, test set, leakage, subgroup and duplicate checks | about 25 min |
+
+All four take about 1.5 hours on a laptop with 16 GB RAM. The heavy searches use at most 4 CPU cores
+(`N_JOBS` in `src/preprocessing.py`). Notebooks 3 and 4 read the result tables written by the
+notebooks before them, so keep the order.
+
+Where to find the output:
+
+- `results/path1_filter_cv.csv`, `results/path2_embedded_cv.csv`: CV results (mean and sd over 5 folds) of every model and feature set.
+- `results/path1_filter_test.csv`, `results/path2_embedded_test.csv`: test results of the final model of each path.
+- `results/team_table.csv`: the team table of the report.
+- `report/figures/`: all figures used in the notebooks and the report.
+
+Every notebook uses the same split (stratified 80/20) and the same stratified 5-fold CV, both with
+`random_state=42`. All models also use `random_state=42`, so a new run gives the same numbers.
+Only the run times change.
 
 ## Leak-free rules we follow
 
+- The test set is split off first and used only once, at the end.
 - Columns known only after the outcome are dropped: `reservation_status`,
   `reservation_status_date` and `assigned_room_type`.
-- Imputation, encoding, scaling and feature selection live inside a scikit-learn `Pipeline`,
-  fitted on training folds only.
+- Imputation, encoding, scaling and feature selection are inside a scikit-learn `Pipeline`,
+  fitted on the training folds only.
 - Hyperparameters and the decision threshold are chosen with cross-validation on the training
   set, never on the test set.
 
 ## File naming (from the Project Brief)
 
-Files start with the name and student number of the member who submits them, then the group name:
+Files start with the name and student number of the member who submits them (for a notebook, the
+member who wrote it), then the group name:
 
 | Deliverable | File name |
 |---|---|
@@ -94,7 +122,17 @@ Files start with the name and student number of the member who submits them, the
 | Notebooks | `<StudentName>_<StudentNumber>_<GroupName>_FEE308_1.ipynb`, `…_2.ipynb`, … |
 | Video | `<StudentName>_<StudentNumber>_<GroupName>_FEE308_Presentation.mp4` |
 
-Presentation video: _link TBD_
+## Presentation video
+
+YouTube: _link will be added_
+
+The .mp4 file is in `presentation/`.
+
+## Dataset and licence
+
+Hotel Booking Demand, by Nuno Antonio, Ana de Almeida and Luís Nunes [1], published under the
+CC BY 4.0 licence. We use the combined CSV of both hotels from the TidyTuesday repository [2].
+The original authors removed all hotel and customer identifiers.
 
 ## References
 
