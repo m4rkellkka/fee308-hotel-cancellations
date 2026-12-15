@@ -35,7 +35,8 @@ Group name: **NonRefundable**
 ├── src/
 │   ├── download_data.py  # downloads and checks the dataset
 │   └── preprocessing.py  # shared cleaning, split, CV folds and preprocessing pipeline
-├── report/               # proposal and final report (PDF)
+├── results/              # CV and test result tables written by the notebooks (CSV)
+├── report/               # proposal, final report (PDF) and figures
 ├── presentation/         # presentation video (.mp4, under 100 MB)
 ├── requirements.txt
 └── README.md
@@ -62,7 +63,13 @@ identifiers were removed by the original authors.
 
 1. Get the data (above).
 2. Run the notebooks in `notebooks/` in this order:
-   Mikhail's notebooks `_1`, `_2`, …, then Ahmet's.
+
+   | Notebook | Content | Run time |
+   |---|---|---|
+   | `MikhailSavushkin_…_1.ipynb` | data, data dictionary, split and folds, leakage, EDA | about 1 min |
+   | `MikhailSavushkin_…_2.ipynb` | path 1: filter selection (mutual information), six models | about 45 min (4 cores) |
+   | Ahmet's notebooks | path 2 (embedded selection), final comparison | to be added |
+
 3. Every notebook uses the same split (stratified 80/20) and the same stratified 5-fold CV, both with
    `random_state=42`. The test set is used only once, in the final evaluation.
 
