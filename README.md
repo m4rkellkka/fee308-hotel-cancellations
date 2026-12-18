@@ -13,7 +13,7 @@ which guests to contact before arrival.
 | **Dataset** | Hotel Booking Demand [1]: 119,390 bookings × 32 columns, two hotels in Portugal, 2015–2017 |
 | **Models** | Majority-class baseline; logistic regression, k-NN, decision tree; random forest, histogram gradient boosting |
 | **Feature selection** | Filter (mutual information) and embedded (L1 logistic regression), each compared with the full feature set |
-| **Metrics** | PR-AUC (primary), F1 and recall for the cancelled class, ROC-AUC (mean ± sd over 5 CV folds, then one held-out test run) |
+| **Metrics** | PR-AUC (primary), F1 and recall for the cancelled class, ROC-AUC (mean ± sd over 5 CV folds; each final model is scored once on the held-out test set) |
 
 ## Main result
 
@@ -92,7 +92,8 @@ notebooks before them, so keep the order.
 Where to find the output:
 
 - `results/path1_filter_cv.csv`, `results/path2_embedded_cv.csv`: CV results (mean and sd over 5 folds) of every model and feature set.
-- `results/path1_filter_test.csv`, `results/path2_embedded_test.csv`: test results of the final model of each path.
+- `results/path1_filter_test.csv`, `results/path2_embedded_test.csv`: test results of the final model of each path
+  (the only test scores; the final comparison notebook loads them).
 - `results/team_table.csv`: the team table of the report.
 - `report/figures/`: all figures used in the notebooks and the report.
 
@@ -102,7 +103,8 @@ Only the run times change.
 
 ## Leak-free rules we follow
 
-- The test set is split off first and used only once, at the end.
+- The test set is split off first. Each final model is scored on the test set once, after every choice was made
+  with cross-validation on the training set.
 - Columns known only after the outcome are dropped: `reservation_status`,
   `reservation_status_date` and `assigned_room_type`.
 - Imputation, encoding, scaling and feature selection are inside a scikit-learn `Pipeline`,
