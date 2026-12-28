@@ -33,7 +33,7 @@ Group name: **NonRefundable**
 
 | Name | Student number | Responsibility |
 |---|---|---|
-| Mikhail Savushkin | 23040102083 | EDA, shared preprocessing, modelling path 1 (filter selection), report |
+| Mikhail Savushkin | 23040102083 | EDA, shared preprocessing, modelling path 1 (filter selection), report, video |
 | Ahmet Sait Almış | 23040102057 | Modelling path 2 (embedded selection), final comparison, threshold and test evaluation, subgroup and leakage checks, video |
 
 Both members use the same cleaned data, train/test split, CV folds and metrics
