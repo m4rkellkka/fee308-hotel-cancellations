@@ -17,11 +17,15 @@ which guests to contact before arrival.
 
 ## Main result
 
-The best model is a random forest with L1 feature selection (path 2). On the test set it reaches
-PR-AUC 0.938 and F1 0.848 (precision 0.834, recall 0.863, threshold 0.49). The majority-class
-baseline scores PR-AUC 0.371 and F1 0. Without the columns that may be filled in after the booking,
-and with a grouped split for duplicate bookings, about 0.90 PR-AUC is the honest estimate.
-The report explains all checks and limits.
+**Expected PR-AUC on new bookings: about 0.91** (0.909 ± 0.004 in a grouped 5-fold CV on the training set, where
+identical bookings stay in the same fold). The majority-class baseline scores PR-AUC 0.371 and F1 0.
+
+The best model is a random forest. The final models of the two paths, one with filter selection (path 1) and one
+with L1 selection (path 2), are tied in repeated CV (PR-AUC 0.935 ± 0.002, difference 0.0002). By our rule, the
+highest mean CV PR-AUC, path 1 is the overall winner. With a random split its scores are higher, because about a
+third of the test bookings have an identical twin in the training data: CV PR-AUC 0.935, test PR-AUC 0.938 and
+F1 0.849 (precision 0.835, recall 0.864 at threshold 0.49). The guest's `country` adds about 0.03 PR-AUC, and it may
+be filled in only at check-in. The report explains all checks and limits.
 
 ## Team
 
