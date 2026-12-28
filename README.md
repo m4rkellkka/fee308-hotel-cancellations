@@ -20,12 +20,14 @@ which guests to contact before arrival.
 **Expected PR-AUC on new bookings: about 0.91** (0.909 ± 0.004 in a grouped 5-fold CV on the training set, where
 identical bookings stay in the same fold). The majority-class baseline scores PR-AUC 0.371 and F1 0.
 
-The best model is a random forest. The final models of the two paths, one with filter selection (path 1) and one
-with L1 selection (path 2), are tied in repeated CV (PR-AUC 0.935 ± 0.002, difference 0.0002). By our rule, the
-highest mean CV PR-AUC, path 1 is the overall winner. With a random split its scores are higher, because about a
-third of the test bookings have an identical twin in the training data: CV PR-AUC 0.935, test PR-AUC 0.938 and
-F1 0.849 (precision 0.835, recall 0.864 at threshold 0.49). The guest's `country` adds about 0.03 PR-AUC, and it may
-be filled in only at check-in. The report explains all checks and limits.
+The best model is a random forest. The final models of the two paths, one with filter selection (path 1, 80 columns)
+and one with L1 selection (path 2, about 57 columns), are almost equal in repeated CV (PR-AUC 0.935 ± 0.002 for both,
+path 1 is better by 0.0007). By our rule, the highest mean CV PR-AUC, path 1 is the overall winner.
+
+With a random split its scores are higher, because about a third of the test bookings have an identical twin in the
+training data: CV PR-AUC 0.935, test PR-AUC 0.938 and F1 0.849 (precision 0.835, recall 0.864 at threshold 0.49).
+The guest's `country` adds about 0.03 PR-AUC, and it may be filled in only at check-in. The report explains all checks
+and limits.
 
 ## Team
 
@@ -85,11 +87,11 @@ jupyter nbconvert --to notebook --execute --inplace --ExecutePreprocessor.timeou
 | # | Notebook | Content | Run time |
 |---|---|---|---|
 | 1 | `MikhailSavushkin_23040102083_NonRefundable_FEE308_1.ipynb` | data, data dictionary, split and folds, leakage, EDA | under 1 min |
-| 2 | `MikhailSavushkin_23040102083_NonRefundable_FEE308_2.ipynb` | path 1: filter selection (mutual information), six models | about 45 min |
-| 3 | `AhmetSaitAlmis_23040102057_NonRefundable_FEE308_1.ipynb` | path 2: embedded selection (L1 logistic regression), six models | about 20 min |
+| 2 | `MikhailSavushkin_23040102083_NonRefundable_FEE308_2.ipynb` | path 1: filter selection (mutual information), six models | about 55 min |
+| 3 | `AhmetSaitAlmis_23040102057_NonRefundable_FEE308_1.ipynb` | path 2: embedded selection (L1 logistic regression), six models | about 40 min |
 | 4 | `AhmetSaitAlmis_23040102057_NonRefundable_FEE308_2.ipynb` | final comparison, threshold, test set, leakage, subgroup and duplicate checks | about 25 min |
 
-All four take about 1.5 hours on a laptop with 16 GB RAM. The heavy searches use at most 4 CPU cores
+All four take about 2 hours on a laptop with 16 GB RAM. The heavy searches use at most 4 CPU cores
 (`N_JOBS` in `src/preprocessing.py`). Notebooks 3 and 4 read the result tables written by the
 notebooks before them, so keep the order.
 
