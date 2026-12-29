@@ -99,7 +99,7 @@ Where to find the output:
 
 - `results/path1_filter_cv.csv`, `results/path2_embedded_cv.csv`: CV results (mean and sd over 5 folds) of every model and feature set.
 - `results/path1_filter_test.csv`, `results/path2_embedded_test.csv`: test results of the final model of each path
-  (the only test scores; the final comparison notebook loads them).
+  at threshold 0.5. The final comparison notebook loads them and adds the winner's test metrics at threshold 0.49.
 - `results/team_table.csv`: the team table of the report.
 - `report/figures/`: all figures used in the notebooks and the report.
 
@@ -132,7 +132,7 @@ member who wrote it), then the group name:
 
 ## Presentation video
 
-YouTube: _link will be added_
+YouTube: https://www.youtube.com/watch?v=njzE_33919Q
 
 The .mp4 file is in `presentation/`.
 
